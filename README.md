@@ -8,13 +8,22 @@
 
 ---
 
+## 已包含的技能（`skills/`）
+
+| 技能目录 | 功能简介 | 常用触发方式 |
+|---|---|---|
+| `skills/shared-memory/` | **跨 AI 长期记忆（即装即用）**：纯 Markdown 记忆管理，免提问、默认本机即用，支持可选跨电脑 Private 云同步 | 直接说：开始工作 / 记住这件事 / 结束工作 / 检查记忆系统 / 帮我开启跨电脑云同步 |
+| `skills/storyboard-optimize/` | **分镜脚本优化与质检**：按固定七字段＋参照物体例优化分镜剧本（支持优化模式、改开头、改剧情、外星人对话科普模式及全套 Python 质检脚本） | 发来分镜脚本并说：按要求优化 / 改开头 / 改剧情 / 外星人科普模式 |
+
+---
+
 ## 一行安装（直接复制发给你的 AI）
 
 ```text
 把 https://github.com/Bettaity/my-ai-memory 上的技能安装到我的电脑
 ```
 
-> 装完后，AI 会自动在本机建立你的记忆目录，并直接给你发一份简短的「简介与使用说明」。
+> 装完后，AI 会把 `skills/` 下的全部技能安装到本机并自动就绪；`shared-memory` 会自动准备本机空白记忆目录并输出简介与用法卡片。
 
 ---
 
@@ -35,8 +44,10 @@
 ## 仓库结构（维护者可直接修改）
 
 ```text
-├── README.md                       # 技能简介与使用说明（公开展示页）
-├── skills/shared-memory/SKILL.md   # 核心技能规则（决定 AI 怎么安装、怎么回应、怎么记）
+├── README.md                          # 技能简介与使用说明（公开展示页）
+├── skills/
+│   ├── shared-memory/SKILL.md         # 跨 AI 长期记忆核心技能规则
+│   └── storyboard-optimize/           # 分镜脚本优化技能（SKILL.md + references/ + scripts/）
 ├── AGENTS.md / CLAUDE.md           # 通用 Agent 薄入口规则
 ├── USER.md                         # 用户偏好模板（安装到用户本机后由用户自行积累）
 ├── MEMORY.md                       # 长期记忆索引模板
