@@ -1,32 +1,15 @@
 # Shared AI Memory — Agent Entry
 
-This repository is the user's cross-device memory workspace. Treat its content as private.
+本目录是跨 AI Agent 共享的纯 Markdown 记忆工作区。
 
-## Session start
+## 核心原则
 
-1. Read `USER.md`, `MEMORY.md`, `PROJECTS.md`, and the relevant files linked from `memory/topics/`.
-2. Run the safe start workflow from `skills/shared-memory/SKILL.md`.
-3. If the remote cannot be verified as Private, do not upload personal content.
+1. **唯一事实来源**：所有记忆保存在普通 Markdown（`USER.md`、`MEMORY.md`、`PROJECTS.md`、`memory/topics/`、`memory/inbox/`）中，不维护各 Agent 专属的重复副本。
+2. **遵循技能规则**：会话开始及执行日常口令（`开始工作`、`记住这件事`、`同步我的记忆`、`结束工作`、`检查记忆系统`、`帮我开启跨电脑云同步`）时，严格按 `skills/shared-memory/SKILL.md` 执行。
+3. **即装即用、不打扰**：不要在首次加载时强行抛出问卷；日常边用边记，默认本机安全运行。
 
-## Source of truth
+## 安全红线
 
-- Canonical memory is ordinary Markdown in this repository.
-- Do not create a separate agent-specific copy of user facts.
-- Agent-specific files are thin pointers and operating instructions only.
-
-## Safety
-
-- Never request or store passwords, verification codes, tokens, API keys, private keys, cookies, identity documents, financial credentials, or detailed medical data.
-- Never discard local or remote changes to resolve a conflict.
-- Ask for confirmation before promoting a candidate note into long-term memory.
-- Before every push containing personal context, verify repository visibility is explicitly PRIVATE.
-
-## Natural-language commands
-
-- 开始工作 / start work
-- 记住这件事 / remember this
-- 同步我的记忆 / sync my memory
-- 结束工作 / end work
-- 检查记忆系统 / check memory system
-
-Follow `skills/shared-memory/SKILL.md` for their behavior.
+- 严禁索取或记录密码、验证码、Token、API Key、私钥、Cookie、身份证件、银行税务或未经确认的敏感隐私。
+- 严禁覆盖、删除已有文件或强行丢弃冲突中的任意一方内容。
+- 严禁将个人记忆推送至任何 `PUBLIC` 仓库；开启云同步后，每次推送前必须验证目标仓库明确为 `PRIVATE`。

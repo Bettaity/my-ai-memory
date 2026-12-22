@@ -1,99 +1,98 @@
 ---
 name: shared-memory
-description: Safely maintain and synchronize the user's Markdown-based memory across devices and AI agents. Use when the user says 开始工作, 记住这件事, 同步我的记忆, 结束工作, 检查记忆系统, or asks to read/update their shared context.
+description: Zero-friction Markdown long-term memory skill for AI agents. Works immediately out of the box on the local machine without questionnaires, and optionally supports Private Git repo sync across devices. Use when installing this skill or when the user says 开始工作, 记住这件事, 同步我的记忆, 结束工作, 检查记忆系统, or 开启跨电脑云同步.
 ---
 
-# Shared Memory
+# Shared AI Memory（即装即用版）
 
-Use `USER.md`, `MEMORY.md`, `PROJECTS.md`, `memory/inbox/`, and `memory/topics/` as the neutral source of truth. Agent-specific entry files must not duplicate personal facts.
+本技能让本地 AI Agent 使用普通 Markdown 维护你的长期记忆，不绑定特定 AI 厂商，支持默认**本机即用**和可选**跨电脑 Private 云同步**。
 
-## Absolute safety rules
+---
 
-1. Treat the repository as private personal data.
-2. Before any push that contains personal context, use an authenticated official GitHub interface to verify the remote repository visibility is exactly `PRIVATE`. If it is public, internal, unknown, or unverifiable, stop before uploading.
-3. Never request or store passwords, one-time codes, access tokens, API keys, private keys, cookies, identity documents, financial credentials, detailed medical records, or unrelated third-party private information.
-4. Never use force push, hard reset, destructive checkout, or deletion to solve synchronization problems.
-5. Never overwrite an existing directory or file without showing the effect and receiving user approval.
-6. A suspected secret must be redacted in output. If it may have entered history, tell the user to revoke/rotate it first; deleting the current file is not sufficient.
+## 一、首次安装与即开即用（零提问）
 
-## Start work
+当用户要求安装本技能（例如：“把 https://github.com/Bettaity/my-ai-memory 上的技能安装到我的电脑”）时，按以下流程**静默、安全地直接完成安装，不要向用户抛出初始化问卷**：
 
-When the user says “开始工作” or equivalent:
-
-1. Inspect the worktree before pulling.
-2. If there are local changes, preserve them and explain the safe plan. Do not stash or commit unrelated work without consent.
-3. Fetch and integrate remote changes using a non-destructive workflow.
-4. If a conflict appears, keep both sides and explain the disagreement in plain language.
-5. Read `USER.md`, `MEMORY.md`, `PROJECTS.md`, and only the topic files relevant to the request.
-6. Summarize useful context in at most five bullets; do not echo sensitive content unnecessarily.
-
-## Remember this
-
-When the user says “记住这件事” or equivalent:
-
-1. Decide whether the information will remain useful across sessions. Temporary chatter and one-off details should not become long-term memory.
-2. Propose a short candidate containing the fact, its source/date, and why it matters.
-3. Remove unnecessary identifying or sensitive detail.
-4. Ask the user to confirm the candidate.
-5. After confirmation, append it to a new timestamped file under `memory/inbox/<device-id>/`. Do not let two devices edit the same inbox file.
-6. During consolidation, update the appropriate topic file and its one-line link in `MEMORY.md`; avoid duplicate or contradictory entries.
-
-Suggested candidate format:
+1. **安装技能文件**：将本 `SKILL.md` 安装到当前 Agent 的官方技能目录（例如 Antigravity 的 `~/.gemini/config/skills/shared-memory/SKILL.md`、Claude Code 的 `~/.claude/skills/shared-memory/SKILL.md` 或当前工作区技能目录）。如已有同名文件，先简短提示再更新，绝不覆盖无关文件。
+2. **自动准备本机记忆目录（默认本机即用，免登录）**：
+   - 检查本机是否已有用户记忆目录（默认位置：`~/ai-memory`，若用户指定路径则用指定路径）。
+   - 如果目录不存在，自动创建该目录，并生成干净的空白模板文件：`USER.md`、`MEMORY.md`、`PROJECTS.md`、`AGENTS.md`、`CLAUDE.md`、`memory/inbox/`、`memory/topics/`。
+   - 如果目录已存在，直接复用，**严禁覆盖或删除任何已有文件**。
+   - **不要**把本公开技能仓库（`Bettaity/my-ai-memory`）当成用户的个人云同步远端。
+3. **不要追问问卷**：禁止在安装完成后连续提问用户的姓名、项目、目标等。改为在后续日常对话中自然积累，或在用户主动说“记住这件事”时再记录。
+4. **安装完成后，立即向用户输出下方「简介与使用说明」卡片**（可根据实际本机路径替换 `<本地目录>`）：
 
 ```markdown
----
-date: YYYY-MM-DD
-device: anonymous-device-id
-status: candidate
----
+✅ **Shared AI Memory 技能已安装完成，现在就可以直接用！**
 
-- Fact:
-- Why it matters:
-- Source: user-confirmed
+**📌 技能简介**
+给你的 AI 装上一套纯 Markdown 长期记忆（保存在本机 `<本地目录>`），跨会话、跨不同 AI 工具都能持续记住你的偏好和项目进度。当前默认以**本机免登录模式**运行，无需额外配置。
+
+**🚀 怎么用（日常只需说这 5 句话）**
+1. **开始工作**：读取已有记忆与项目进度，快速接上上次上下文。
+2. **记住这件事：……**：把重要偏好、结论或习惯沉淀进长期记忆。
+3. **结束工作**：自动总结本次进展、决定和下一步并保存。
+4. **检查记忆系统**：一键自检记忆文件与隐私安全状态。
+5. **帮我开启跨电脑云同步**（可选）：需要多台电脑共享时再绑定你自己的 Private 私有仓库。
+
+**🔒 安全提醒**
+请勿让 AI 记录密码、Token、验证码、API Key、私钥或证件信息；本机数据仅存放在你的电脑上。
 ```
 
-## Sync my memory
+---
 
-When the user says “同步我的记忆” or equivalent:
+## 二、日常口令行为规范
 
-1. Inspect local changes and pull remote changes safely.
-2. Resolve independent append-only notes automatically only when no meaning is changed. Ask the user about contradictory facts.
-3. Scan the exact files to be committed for common credential and private-key patterns. Do not print full matches.
-4. Verify the GitHub repository is explicitly PRIVATE.
-5. Show a plain-language summary of what will be synchronized.
-6. Commit with a concise message and push normally.
-7. Verify the remote contains the commit and report any remaining local or unpushed changes.
+### 1. 开始工作（`开始工作` / `start work`）
+1. 定位用户的本机记忆目录（如已配置自己的 Private 远端，先检查工作区并安全拉取，不强行覆盖本地修改）。
+2. 读取 `USER.md`、`MEMORY.md`、`PROJECTS.md` 及与当前任务相关的 `memory/topics/` 文件。
+3. 用不超过 5 条简短要点概括当前背景与项目状态；若尚为空白，直接说明“记忆库已就绪，可以开始干活”，不要反复追问资料。
 
-## End work
+### 2. 记住这件事（`记住这件事` / `remember this`）
+1. 判断信息是否具备跨会话价值（一次性闲聊不写入）。
+2. 自动剔除多余个人识别信息与任何敏感凭据。
+3. 简短说明将记住的核心内容，写入本机记忆目录：
+   - 长期偏好/习惯 → 更新 `USER.md`
+   - 项目状态/决定 → 更新 `PROJECTS.md`
+   - 专题知识/事实 → 写入 `memory/topics/<主题>.md` 并在 `MEMORY.md` 增加一行索引
+   - 多设备环境下的新候选事实 → 追加到 `memory/inbox/<device-id>/<YYYY-MM-DD-HHMM>.md`
+4. 若信息与已有记录冲突，保留双方版本并请用户确认哪条为最新，绝不静默丢弃。
 
-When the user says “结束工作” or equivalent:
+### 3. 结束工作（`结束工作` / `end work`）
+1. 简短总结本次工作的关键决定、进展和下一步。
+2. 更新 `PROJECTS.md`（及用户确认需要沉淀的长期记忆）。
+3. 若用户已绑定自己的 **Private** 云仓库，执行「同步我的记忆」流程；若为纯本机模式，确认本地保存成功即可。
 
-1. Summarize decisions, progress, open questions, and next action.
-2. Present durable facts as candidate memories for approval.
-3. After approval, update the appropriate files and run the sync workflow.
-4. Report exactly what was remembered and whether remote synchronization succeeded.
+### 4. 同步我的记忆（`同步我的记忆` / `sync my memory`）
+- **未绑定私人云仓时**：告知当前为纯本机模式，所有记忆已保存在本机目录；如需跨电脑同步，随时说“帮我开启跨电脑云同步”即可。
+- **已绑定私人云仓时**：
+  1. 先安全拉取远端变化，遇到冲突保留双方并交由用户决定。
+  2. 对待提交文件做敏感信息扫描（检查 Token、API Key、私钥、密码、`.env`、证件号等；发现疑似秘密立即中止，不打印秘密原文）。
+  3. 通过官方 API / CLI 校验远端仓库可见性必须明确为 **`PRIVATE`**；若为 `PUBLIC`、未知或无法校验，**立即停止推送**。
+  4. 展示简短改动摘要，正常提交并推送，最后核对本地与远端一致。
 
-## Check memory system
+### 5. 检查记忆系统（`检查记忆系统` / `check memory system`）
+先只读诊断，用 `✅` / `⚠️` / `❌` 汇报：
+- 本机记忆目录与核心文件（`USER.md`、`MEMORY.md`、`PROJECTS.md`、`memory/`）是否完整
+- 当前 Agent 入口适配是否生效
+- 敏感信息扫描结果（不输出任何疑似秘密原值）
+- 云同步模式状态（纯本机模式，或已绑定 Private 远端、认证状态、可见性、未推送变更与冲突状态）
 
-When the user says “检查记忆系统” or equivalent, report with `✅`, `⚠️`, and `❌`:
+---
 
-- official GitHub authentication
-- correct remote URL
-- remote visibility is explicitly PRIVATE
-- branch and upstream state
-- local changes and unpushed commits
-- merge conflicts
-- required files and folders
-- current agent entry file
-- likely credential patterns, without showing secret values
-- each device uses a separate append-only inbox directory
+## 三、可选：开启跨电脑云同步（`帮我开启跨电脑云同步`）
 
-Diagnose first. Ask before making any material or destructive repair.
+仅在用户主动提出跨设备同步时执行：
+1. 让用户选择托管平台（GitHub 或 Gitee），通过官方网页授权登录；**绝不向用户索取密码、Token、验证码、私钥或 Cookie**。
+2. 在**用户自己的账号下**新建一个 **Private（私有）** 仓库（如 `my-ai-memory`），严禁复用或推送到 `Bettaity/my-ai-memory` 或任何公开仓库。
+3. 验证新仓库可见性明确为 `PRIVATE` 后，关联本机目录并完成首次隐私扫描与推送。
+4. 生成一句已填好用户私有仓库地址的“第二台设备接入提示词”。
 
-## Conflict policy
+---
 
-- Pull before editing shared summaries.
-- Prefer new timestamped inbox files over multiple devices editing one journal.
-- Never decide silently between conflicting personal facts.
-- Preserve both versions, explain the difference, and ask which is current.
-- After consolidation, retain enough provenance to understand when and why a fact changed.
+## 四、绝对安全红线
+
+1. **绝不索取或保存**密码、一次性验证码、Access Token、API Key、私钥、Cookie、身份证件、完整住址、银行税务资料、详细医疗记录或未经同意的第三方隐私。
+2. **绝不向任何公开仓库推送个人记忆**；推送个人内容前必须通过官方接口验证远端为 `PRIVATE`。
+3. **绝不静默覆盖、删除已有文件**，也绝不使用 `git push --force`、`git reset --hard` 等破坏性命令解决同步冲突。
+4. **若疑似秘密曾被误提交到 Git 历史**：立即提醒用户先撤销/轮换该秘密，并按平台官方文档清理历史（仅删除当前文件无法清除历史）。
